@@ -369,28 +369,42 @@ function addNewActivity() {
         alert('Activity name cannot be empty.');
         return;
     }
-    fetch(window.location.protocol + '//' + window.location.hostname + ':5000/add', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({ title: newActivityName })
+    // Check if the activity already exists TODO
+    fetchCompleteActivityData()
+        .then(completeData => {
+        const activityExists = completeData.some(activity => activity.title === newActivityName);
+        if (activityExists) {
+            alert('An activity with this name already exists. Please choose a different name.');
+            return;
+        }
+        // Proceed to add the new activity
+        fetch(window.location.protocol + '//' + window.location.hostname + ':5000/add', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ title: newActivityName })
+        })
+            .then(() => {
+            console.log(`New activity "${newActivityName}" added successfully`);
+        })
+            .catch(error => {
+            console.error('Error adding new activity:', error);
+            alert('Failed to add new activity. Please try again.');
+        });
+        activityNameElement.value = ''; // Clear the input field
+        const activityList = document.getElementById('activity-list');
+        if (!activityList) {
+            console.error('Activity list element not found');
+            return;
+        }
+        // Create a new activity item in the list
+        createActivityListItem({ title: newActivityName, calendar: [], number_of_states: 2 }, activityList);
     })
-        .then(() => {
-        console.log(`New activity "${newActivityName}" added successfully`);
-    })
-        .catch(error => {
-        console.error('Error adding new activity:', error);
-        alert('Failed to add new activity. Please try again.');
+        .catch((error) => {
+        console.error('Error checking for existing activities:', error);
+        alert('Failed to check for existing activities. Please try again.');
     });
-    activityNameElement.value = ''; // Clear the input field
-    const activityList = document.getElementById('activity-list');
-    if (!activityList) {
-        console.error('Activity list element not found');
-        return;
-    }
-    // Create a new activity item in the list
-    createActivityListItem({ title: newActivityName, calendar: [], number_of_states: 2 }, activityList);
 }
 window.addNewActivity = addNewActivity;
 /**
