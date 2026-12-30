@@ -256,6 +256,48 @@ def set_activity_states():
         return jsonify({"error": f"Activity '{activity}' not found"}), 404
 
 
+@app.route('/export', methods=['GET'])
+def export_activity():
+    """
+    Export the data for a specific activity.
+    """
+
+    activity = request.args.get('title')
+
+    if not activity:
+        return jsonify({"error": "Activity title must be provided"}), 400
+
+    data = read_data()
+
+    if activity in data:
+        return jsonify(data[activity]), 200
+    else:
+        return jsonify({"error": f"Activity '{activity}' not found"}), 404
+
+
+@app.route('/import', methods=['POST'])
+def import_activity():
+    """
+    Import data for a specific activity.
+    """
+
+    imported_data = request.json.get('data')
+
+    if imported_data is None:
+        return jsonify({"error": "Activity title and data must be provided"}), 400
+
+    data = read_data()
+    activity = imported_data.get('title')
+
+    if not activity:
+        return jsonify({"error": "Activity title must be provided in the imported data"}), 400
+
+    data[activity] = imported_data
+    write_data(data)
+
+    return jsonify({"message": f"Activity '{activity}' imported successfully"}), 200
+
+
 if __name__ == '__main__':
     # set the display name to the first activity in the data file
     data = read_data()

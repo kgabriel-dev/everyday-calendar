@@ -324,6 +324,12 @@ function createActivityListItem(activity, activityList) {
         }
     };
     actionsContainer.appendChild(selectButton);
+    const exportButton = document.createElement('button');
+    exportButton.textContent = 'Export';
+    exportButton.onclick = () => {
+        exportActivityData(activity.title);
+    };
+    actionsContainer.appendChild(exportButton);
 }
 /**
  * Opens the settings dialog.
@@ -387,6 +393,73 @@ function addNewActivity() {
     createActivityListItem({ title: newActivityName, calendar: [], number_of_states: 2 }, activityList);
 }
 window.addNewActivity = addNewActivity;
+/**
+ * Exports the data for a specific activity and downloads it as a JSON file.
+ * @param activity The title of the activity to export.
+ */
+function exportActivityData(activity) {
+    fetch(window.location.protocol + '//' + window.location.hostname + ':5000/export', {
+        method: 'GET',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ title: activity })
+    })
+        .then(response => response.json())
+        .then(data => {
+        const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(data));
+        const downloadAnchorNode = document.createElement('a');
+        downloadAnchorNode.setAttribute("href", dataStr);
+        downloadAnchorNode.setAttribute("download", "activity_data.json");
+        document.body.appendChild(downloadAnchorNode); // required for firefox
+        downloadAnchorNode.click();
+        downloadAnchorNode.remove();
+    })
+        .catch(error => {
+        console.error('Error exporting activity data:', error);
+        alert('Failed to export activity data. Please try again.');
+    });
+}
+function importActivity() {
+    const fileInput = document.createElement('input');
+    fileInput.type = 'file';
+    fileInput.accept = '.json';
+    fileInput.onchange = (event) => {
+        const target = event.target;
+        if (!target.files || target.files.length === 0) {
+            console.error('No file selected for import');
+            return;
+        }
+        const file = target.files[0];
+        const reader = new FileReader();
+        reader.onload = () => {
+            try {
+                const importedData = JSON.parse(reader.result);
+                fetch(window.location.protocol + '//' + window.location.hostname + ':5000/import', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(importedData)
+                })
+                    .then(() => {
+                    console.log('Activity data imported successfully');
+                    renderCalendar(); // Refresh calendar to reflect imported data
+                })
+                    .catch(error => {
+                    console.error('Error importing activity data:', error);
+                    alert('Failed to import activity data. Please try again.');
+                });
+            }
+            catch (error) {
+                console.error('Error parsing imported JSON:', error);
+                alert('Invalid JSON file. Please select a valid activity data file.');
+            }
+        };
+        reader.readAsText(file);
+    };
+    fileInput.click();
+}
 window.onload = () => {
     // Initialize the calendar on page load
     createCalendar()
