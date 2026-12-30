@@ -131,6 +131,20 @@ function fetchCompleteActivityData() {
     });
 }
 /**
+ * Updates the "Display" buttons in the settings dialog so that the button
+ * of the currently displayed activity is highlighted.
+ * @param displayedTitle The title of the currently displayed activity
+ */
+function updateDisplayButtonStates(displayedTitle) {
+    document.querySelectorAll('#activity-list .activity-item').forEach(item => {
+        const label = item.querySelector('span');
+        const displayButton = item.querySelector('button.display-button');
+        if (label && displayButton) {
+            displayButton.classList.toggle('selected', label.textContent === displayedTitle);
+        }
+    });
+}
+/**
  * Initializes the settings dialog by fetching the complete activity data
  * and populating the activity list in the dialog.
  */
@@ -140,8 +154,14 @@ function initSettingsDialog() {
         console.error('Settings dialog element not found');
         return;
     }
-    fetchCompleteActivityData()
-        .then(completeData => {
+    Promise.all([
+        fetchCompleteActivityData(),
+        fetchDisplayData().catch(error => {
+            console.error('Error fetching display data:', error);
+            return null;
+        })
+    ])
+        .then(([completeData, displayData]) => {
         const activityList = document.getElementById('activity-list');
         if (!activityList) {
             console.error('Activity list element not found');
@@ -151,6 +171,9 @@ function initSettingsDialog() {
         completeData.forEach(activity => {
             createActivityListItem(activity, activityList);
         });
+        if (displayData) {
+            updateDisplayButtonStates(displayData.title);
+        }
     })
         .catch(error => {
         console.error('Error fetching complete activity data:', error);
@@ -237,6 +260,7 @@ function createActivityListItem(activity, activityList) {
             const activityDisplay = document.querySelector('#activity');
             if (activityDisplay && activityDisplay.textContent === activity.title) {
                 activityDisplay.textContent = filteredActivities[0].title; // Set to first remaining activity
+                updateDisplayButtonStates(filteredActivities[0].title);
             }
         })
             .catch(error => {
@@ -263,12 +287,14 @@ function createActivityListItem(activity, activityList) {
         })
             .then(() => {
             console.log(`Activity "${activity.title}" renamed to "${newActivity}" successfully`);
+            const oldTitle = activity.title;
             activityLabel.textContent = newActivity;
             activity.title = newActivity; // Update the activity object
             // Update the calendar if the renamed activity was currently displayed
             const activityDisplay = document.querySelector('#activity');
-            if (activityDisplay && activityDisplay.textContent === activity.title) {
+            if (activityDisplay && activityDisplay.textContent === oldTitle) {
                 activityDisplay.textContent = newActivity; // Update display to new name
+                updateDisplayButtonStates(newActivity);
             }
         })
             .catch(error => {
@@ -301,6 +327,7 @@ function createActivityListItem(activity, activityList) {
     actionsContainer.appendChild(resetButton);
     const selectButton = document.createElement('button');
     selectButton.textContent = 'Display';
+    selectButton.classList.add('display-button');
     selectButton.onclick = () => {
         const activityDisplay = document.querySelector('#activity');
         if (activityDisplay) {
@@ -315,6 +342,7 @@ function createActivityListItem(activity, activityList) {
                 .then(() => {
                 console.log(`Activity "${activity.title}" set as current display`);
                 activityLabel.textContent = activity.title; // Update label to match display
+                updateDisplayButtonStates(activity.title);
                 renderCalendar(); // Refresh calendar to show the selected activity
             })
                 .catch(error => console.error('Error setting current display:', error));
@@ -341,6 +369,10 @@ function openSettings() {
         return;
     }
     dialog.showModal();
+    // Keep the highlighted "Display" button in sync with the current activity
+    fetchDisplayData()
+        .then(displayData => updateDisplayButtonStates(displayData.title))
+        .catch(error => console.error('Error fetching display data:', error));
 }
 window.openSettings = openSettings;
 /**
@@ -369,7 +401,7 @@ function addNewActivity() {
         alert('Activity name cannot be empty.');
         return;
     }
-    // Check if the activity already exists TODO
+    // Check if the activity already exists
     fetchCompleteActivityData()
         .then(completeData => {
         const activityExists = completeData.some(activity => activity.title === newActivityName);

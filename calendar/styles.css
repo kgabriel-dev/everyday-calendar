@@ -250,6 +250,16 @@ dialog {
             color: black;
         }
     }
+
+    button.display-button.selected {
+        background-color: gold;
+        color: black;
+        font-weight: bold;
+
+        &:hover {
+            background-color: #FFE55C;
+        }
+    }
 }
 
 #settings-dialog .box {
