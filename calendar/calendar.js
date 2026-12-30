@@ -452,7 +452,10 @@ function importActivity() {
                     },
                     body: JSON.stringify(payload)
                 })
-                    .then(() => {
+                    .then((response) => {
+                    if (!response.ok) {
+                        throw new Error('Response was not ok');
+                    }
                     console.log('Activity data imported successfully');
                     window.location.reload(); // Reload the page to reflect the new activity
                 })
