@@ -455,12 +455,11 @@ function addNewActivity(): void {
  * @param activity The title of the activity to export.
  */
 function exportActivityData(activity: string): void {
-    fetch(window.location.protocol + '//' + window.location.hostname + ':5000/export', {
+    fetch(window.location.protocol + '//' + window.location.hostname + ':5000/export/?title=' + encodeURIComponent(activity), {
         method: 'GET',
         headers: {
             'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({ title: activity })
+        }
     })
     .then(response => response.json())
     .then(data => {
