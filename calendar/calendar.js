@@ -417,6 +417,16 @@ function exportActivityData(activity) {
     });
 }
 function importActivity() {
+    const activityNameElement = document.getElementById('new-activity-name');
+    if (!activityNameElement) {
+        console.error('New activity name element not found');
+        return;
+    }
+    const newActivityName = activityNameElement.value.trim();
+    if (!newActivityName) {
+        alert('Activity name cannot be empty.');
+        return;
+    }
     const fileInput = document.createElement('input');
     fileInput.type = 'file';
     fileInput.accept = '.json';
@@ -431,12 +441,17 @@ function importActivity() {
         reader.onload = () => {
             try {
                 const importedData = JSON.parse(reader.result);
+                const payload = {
+                    title: newActivityName,
+                    data: importedData.data,
+                    number_of_states: importedData.number_of_states
+                };
                 fetch(window.location.protocol + '//' + window.location.hostname + ':5000/import', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json'
                     },
-                    body: JSON.stringify(importedData)
+                    body: JSON.stringify(payload)
                 })
                     .then(() => {
                     console.log('Activity data imported successfully');

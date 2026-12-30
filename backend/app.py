@@ -281,16 +281,13 @@ def import_activity():
     Import data for a specific activity.
     """
 
+    activity = request.json.get('title')
     imported_data = request.json.get('data')
 
-    if imported_data is None:
+    if not activity or imported_data is None:
         return jsonify({"error": "Activity title and data must be provided"}), 400
 
     data = read_data()
-    activity = imported_data.get('title')
-
-    if not activity:
-        return jsonify({"error": "Activity title must be provided in the imported data"}), 400
 
     data[activity] = imported_data
     write_data(data)
