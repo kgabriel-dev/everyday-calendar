@@ -236,6 +236,9 @@ def set_activity_states():
     except (TypeError, ValueError):
         return jsonify({"error": "Number of states must be an integer"}), 400
 
+    if num_states < 2:
+        return jsonify({"error": "Number of states must be at least 2"}), 400
+
     data = read_data()
 
     # Adjust existing data to fit the new number of states
