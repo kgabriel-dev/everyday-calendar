@@ -443,8 +443,7 @@ function importActivity() {
                 const importedData = JSON.parse(reader.result);
                 const payload = {
                     title: newActivityName,
-                    data: importedData.data,
-                    number_of_states: importedData.number_of_states
+                    data: importedData
                 };
                 fetch(window.location.protocol + '//' + window.location.hostname + ':5000/import', {
                     method: 'POST',
@@ -455,7 +454,7 @@ function importActivity() {
                 })
                     .then(() => {
                     console.log('Activity data imported successfully');
-                    renderCalendar(); // Refresh calendar to reflect imported data
+                    window.location.reload(); // Reload the page to reflect the new activity
                 })
                     .catch(error => {
                     console.error('Error importing activity data:', error);
