@@ -289,6 +289,9 @@ def import_activity():
 
     data = read_data()
 
+    if activity in data:
+        return jsonify({"error": f"Activity '{activity}' already exists"}), 400
+
     data[activity] = imported_data
     write_data(data)
 
