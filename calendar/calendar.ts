@@ -518,6 +518,7 @@ function importActivity(): void {
 
     fileInput.click();
 }
+(window as any).importActivity = importActivity;
 
 window.onload = () => {
     // Initialize the calendar on page load
