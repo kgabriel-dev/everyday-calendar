@@ -191,7 +191,6 @@ dialog {
         max-height: 60vh;
         overflow-y: auto;
         font-size: 13pt;
-        border: 1px solid lightgray;
 
         div.activity-item {
             padding: 7px;
@@ -255,4 +254,9 @@ dialog {
 
 #settings-dialog .box {
     padding: 10px;
+    border: 1px solid lightgray;
+    
+    h2 {
+        text-decoration-line: underline;
+    }
 }
