@@ -22,18 +22,23 @@
         <dialog id="settings-dialog">
             <div class="settings-item">
                 <!-- section to edit the activities list -->
-                <h2>Edit Activities</h2>
-                <div id="activity-list">
+                <div id="activity-list" style="margin-bottom: 10px;" class="box">
+                    <h2>Edit Activities</h2>
+                    <!-- Activities will be dynamically populated here -->
                 </div>
                 
                 <!-- section to add a new activity to the list -->
-                <div id="add-activity-wrapper">
-                    <input type="text" id="new-activity-name" placeholder="New Activity Name">
-                    <button id="add-activity-btn" onclick="addNewActivity()">Add Activity</button>
+                <div id="add-activity-wrapper" class="box">
+                    <h2>Add New Activity</h2>
+                    
+                    <input type="text" id="new-activity-name" placeholder="Activity Name">
 
                     <span style="margin: 0 10px;">|</span>
 
+                    <button id="add-activity-btn" onclick="addNewActivity()">Empty Activity</button>
                     <button onclick="importActivity()">Import Activity</button>
+
+                    <p>Enter the name of the new activity.Then click "Empty Activity" to create it or "Import Activity" to import an existing one.</p>
                 </div>
             </div>
 

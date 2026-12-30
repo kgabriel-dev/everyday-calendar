@@ -193,10 +193,6 @@ dialog {
         font-size: 13pt;
         border: 1px solid lightgray;
 
-        * {
-            font-size: 13pt;
-        }
-
         div.activity-item {
             padding: 7px;
             display: flex;
@@ -214,11 +210,16 @@ dialog {
                 display: flex;
                 gap: 10px;
             }
+
+            * {
+                font-size: 13pt;
+            }
         }
     }
 
     #add-activity-wrapper {
         margin-top: 10px;
+        border: 1px solid gray;
     }
 
     .settings-item {
@@ -250,4 +251,8 @@ dialog {
             color: black;
         }
     }
+}
+
+#settings-dialog .box {
+    padding: 10px;
 }
