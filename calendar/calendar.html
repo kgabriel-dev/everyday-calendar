@@ -45,6 +45,30 @@
                 <p>You cannot add an activity with the same name as an existing one.</p>
             </div>
 
+            <!-- section to edit the colors of the activities -->
+            <div id="color-settings-wrapper" class="box">
+                <h2>Activity State Colors</h2>
+                <p>Change the colors for each activity state:</p>
+                <div id="color-settings-list">
+                    <label for="color-1">State 1 Color:</label>
+                    <input type="color" id="color-1" name="color-1" onchange="updateStateColor(1, this.value)">
+                    <br>
+                    <label for="color-2">State 2 Color:</label>
+                    <input type="color" id="color-2" name="color-2" onchange="updateStateColor(2, this.value)">
+                    <br>
+                    <label for="color-3">State 3 Color:</label>
+                    <input type="color" id="color-3" name="color-3" onchange="updateStateColor(3, this.value)">
+                    <br>
+                    <label for="color-4">State 4 Color:</label>
+                    <input type="color" id="color-4" name="color-4" onchange="updateStateColor(4, this.value)">
+                    <br>
+                    <label for="color-5">State 5 Color:</label>
+                    <input type="color" id="color-5" name="color-5" onchange="updateStateColor(5, this.value)">
+                    <br><br>
+                    <button onclick="resetStateColors()">Reset Colors</button>
+                </div>
+            </div>
+
             <button onclick="closeSettings()" style="margin-top: 10px;">Close Settings</button>
         </dialog>
     </body>

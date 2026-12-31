@@ -154,6 +154,7 @@ function initSettingsDialog() {
         console.error('Settings dialog element not found');
         return;
     }
+    // Fetch both complete activity data and display data in parallel to create the activity list and highlight the currently displayed activity
     Promise.all([
         fetchCompleteActivityData(),
         fetchDisplayData().catch(error => {
@@ -178,6 +179,16 @@ function initSettingsDialog() {
         .catch(error => {
         console.error('Error fetching complete activity data:', error);
     });
+    // Load the state colors from the local storage and set them in css and for the inputs
+    const colors = ['#FFD700', '#2667FF', '#B9E6FF', '#E36397', '#40F99B'];
+    for (let i = 0; i < 5; i++) {
+        // get the color from the local storage
+        const color = localStorage.getItem(`state-${i + 1}-color`);
+        // if a color was stored in local storage, use the stored one
+        if (color)
+            colors[i] = color;
+        updateStateColor(i + 1, colors[i]); // Update CSS variable and local storage
+    }
 }
 /**
  * Creates an activity list item in the settings dialog with action buttons.
@@ -520,6 +531,34 @@ function importActivity() {
     fileInput.click();
 }
 window.importActivity = importActivity;
+/**
+ * Resets the colors for all activity states to their default values.
+ * Updates the CSS variables, local storage, and the color input fields in the settings dialog.
+ */
+function resetStateColors() {
+    const defaultColors = ['#FFD700', '#2667FF', '#B9E6FF', '#E36397', '#40F99B'];
+    defaultColors.forEach((color, index) => {
+        const colorInput = document.getElementById(`color-${index + 1}`);
+        if (colorInput)
+            colorInput.value = color;
+        updateStateColor(index + 1, color); // Update local storage with default color
+    });
+}
+window.resetStateColors = resetStateColors;
+/**
+ * Updates the color for a specific activity state and saves it to local storage.
+ * @param index The index of the state (1-5)
+ * @param color The new color value (e.g., "#FF0000")
+ */
+function updateStateColor(index, color) {
+    const cssRoot = document.querySelector(':root');
+    cssRoot.style.setProperty(`--state-${index}-color`, color);
+    localStorage.setItem(`state-${index}-color`, color);
+    const colorInput = document.getElementById(`color-${index}`);
+    if (colorInput)
+        colorInput.value = color;
+}
+window.updateStateColor = updateStateColor;
 window.onload = () => {
     // Initialize the calendar on page load
     createCalendar()

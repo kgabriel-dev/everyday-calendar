@@ -1,3 +1,12 @@
+:root {
+    --off-state-color: rgb(50, 50, 50);
+    --state-1-color: #FFD700;
+    --state-2-color: #2667FF;
+    --state-3-color: #B9E6FF;
+    --state-4-color: #E36397;
+    --state-5-color: #40F99B;
+}
+
 html {
     background-color: rgb(30, 30, 30);
     height: 100%;
@@ -77,7 +86,7 @@ body {
 
     &.activated-1 {
         #innerFill, #outerBorder {
-            fill: #FFD700 !important;
+            fill: var(--state-1-color) !important;
         }
 
         p {
@@ -87,7 +96,7 @@ body {
 
     &.activated-2 {
         #innerFill, #outerBorder {
-            fill: #2667FF !important;
+            fill: var(--state-2-color) !important;
         }
 
         p {
@@ -97,7 +106,7 @@ body {
 
     &.activated-3 {
         #innerFill, #outerBorder {
-            fill: #B9E6FF !important;
+            fill: var(--state-3-color) !important;
         }
 
         p {
@@ -107,7 +116,7 @@ body {
 
     &.activated-4 {
         #innerFill, #outerBorder {
-            fill: #E36397 !important;
+            fill: var(--state-4-color) !important;
         }
 
         p {
@@ -117,7 +126,7 @@ body {
 
     &.activated-5 {
         #innerFill, #outerBorder {
-            fill: #40F99B !important;
+            fill: var(--state-5-color) !important;
         }
 
         p {
@@ -263,6 +272,7 @@ dialog {
 
 #settings-dialog .box {
     padding: 10px;
+    margin-bottom: 10px;
     border: 1px solid lightgray;
     
     h2 {
