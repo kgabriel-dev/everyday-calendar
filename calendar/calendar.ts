@@ -641,6 +641,27 @@ function importActivity(): void {
 
                     // Create a new activity item in the list
                     createActivityListItem({ title: newActivityName, calendar: [], number_of_states: 2 }, activityList);
+                    
+                    // Display the newly imported activity
+                    fetch(window.location.protocol + '//' + window.location.hostname + ':5000/change-display', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ title: newActivityName })
+                    })
+                    .then((response: Response) => {
+                        if (!response.ok) {
+                            throw new Error('Failed to set current display');
+                        }
+
+                        console.log(`Activity "${newActivityName}" set as current display after import`);
+                        updateDisplayButtonStates(newActivityName);
+                        renderCalendar(); // Refresh calendar to show the imported activity
+                    })
+                    .catch(error => {
+                        console.error('Error setting current display after import:', error);
+                    });
                 })
                 .catch(error => {
                     console.error('Error importing activity data:', error);
