@@ -633,10 +633,14 @@ function importActivity(): void {
                         throw new Error('Response was not ok');
                     }
 
-                    console.log('Activity data imported successfully');
-                    window.location.reload(); // Reload the page to reflect the new activity
+                    const activityList = document.getElementById('activity-list');
+                    if (!activityList) {
+                        console.error('Activity list element not found');
+                        return;
+                    }
 
-                    // TODO: Instead of reloading, you could also dynamically update the activity list and calendar without a full page reload.
+                    // Create a new activity item in the list
+                    createActivityListItem({ title: newActivityName, calendar: [], number_of_states: 2 }, activityList);
                 })
                 .catch(error => {
                     console.error('Error importing activity data:', error);
