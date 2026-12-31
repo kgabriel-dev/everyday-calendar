@@ -56,7 +56,13 @@ function updateCalendarData(): void {
         },
         body: JSON.stringify(payload)
     })
-        .then(() => console.log('Calendar data updated successfully'))
+        .then((response: Response) => {
+            if (!response.ok) {
+                throw new Error('Failed to update calendar data');
+            }
+            
+            console.log('Calendar data updated successfully');
+        })
         .catch(error => console.error('Error updating calendar data:', error));
 }
 
@@ -171,7 +177,10 @@ function initSettingsDialog(): void {
 
     // Fetch both complete activity data and display data in parallel to create the activity list and highlight the currently displayed activity
     Promise.all([
-        fetchCompleteActivityData(),
+        fetchCompleteActivityData().catch(error => {
+            console.error('Error fetching complete activity data:', error);
+            return []; // Return an empty array to allow the other promise to continue
+        }),
         fetchDisplayData().catch(error => {
             console.error('Error fetching display data:', error);
             return null;
@@ -263,12 +272,17 @@ function createActivityListItem(activity: DisplayData, activityList: HTMLElement
             },
             body: JSON.stringify({ title: activity.title, states: selectedValue })
         })
-            .then(() => {
+            .then((response: Response) => {
+                if (!response.ok) {
+                    throw new Error('Failed to set number of states');
+                }
+
                 console.log(`Number of state selection for activity "${activity.title}" set to ${selectedValue}`);
                 renderCalendar(); // Refresh calendar to reflect changes
                 activity.number_of_states = selectedValue; // Update local activity data
             })
             .catch(error => {
+                alert('Failed to set number of states. Please try again.');
                 console.error('Error setting number of state selection:', error);
             });
     };
@@ -299,7 +313,11 @@ function createActivityListItem(activity: DisplayData, activityList: HTMLElement
             },
             body: JSON.stringify({ title: activity.title })
         })
-            .then(() => {
+            .then((response: Response) => {
+                if (!response.ok) {
+                    throw new Error('Failed to delete activity');
+                }
+
                 console.log(`Activity "${activity.title}" deleted successfully`);
                 // Remove the activity from the list
                 rowContainer.remove();
@@ -312,6 +330,7 @@ function createActivityListItem(activity: DisplayData, activityList: HTMLElement
                 }
             })
             .catch(error => {
+                alert('Failed to delete activity. Please try again.');
                 console.error('Error deleting activity:', error);
             });
 
@@ -338,7 +357,11 @@ function createActivityListItem(activity: DisplayData, activityList: HTMLElement
             },
             body: JSON.stringify({ oldTitle: activity.title, newTitle: newActivity })
         })
-            .then(() => {
+            .then((response: Response) => {
+                if (!response.ok) {
+                    throw new Error('Failed to rename activity');
+                }
+
                 console.log(`Activity "${activity.title}" renamed to "${newActivity}" successfully`);
 
                 const oldTitle = activity.title;
@@ -353,6 +376,7 @@ function createActivityListItem(activity: DisplayData, activityList: HTMLElement
                 }
             })
             .catch(error => {
+                alert('Failed to rename activity. Please try again.');
                 console.error('Error renaming activity:', error);
             });
     }
@@ -373,12 +397,17 @@ function createActivityListItem(activity: DisplayData, activityList: HTMLElement
             },
             body: JSON.stringify({ title: activity.title })
         })
-            .then(() => {
+            .then((response: Response) => {
+                if (!response.ok) {
+                    throw new Error('Failed to reset activity');
+                }
+
                 console.log(`Activity "${activity.title}" reset successfully`);
                 // Reset the calendar display
                 renderCalendar();
             })
             .catch(error => {
+                alert('Failed to reset activity. Please try again.');
                 console.error('Error resetting activity:', error);
             });
     }
@@ -399,14 +428,20 @@ function createActivityListItem(activity: DisplayData, activityList: HTMLElement
                 },
                 body: JSON.stringify({ title: activity.title })
             })
-                .then(() => {
+                .then((response: Response) => {
+                    if (!response.ok) {
+                        throw new Error('Failed to set current display');
+                    }
+
                     console.log(`Activity "${activity.title}" set as current display`);
                     activityLabel.textContent = activity.title; // Update label to match display
                     updateDisplayButtonStates(activity.title);
                     renderCalendar(); // Refresh calendar to show the selected activity
                 })
-                .catch(error => console.error('Error setting current display:', error)
-                );
+                .catch(error => {
+                    alert('Failed to update current display. Please try again.');
+                    console.error('Error setting current display:', error);
+                });
         } else {
             console.error('Activity display element not found');
         }
@@ -491,7 +526,10 @@ function addNewActivity(): void {
                 },
                 body: JSON.stringify({ title: newActivityName })
             })
-                .then(() => {
+                .then((response: Response) => {
+                    if (!response.ok) {
+                        throw new Error('Failed to add new activity');
+                    }
                     console.log(`New activity "${newActivityName}" added successfully`);
                 })
                 .catch(error => {
@@ -523,6 +561,12 @@ function addNewActivity(): void {
 function exportActivityData(activity: string): void {
     fetch(window.location.protocol + '//' + window.location.hostname + ':5000/export?title=' + encodeURIComponent(activity), {
         method: 'GET'
+    })
+    .then(response => {
+        if (!response.ok) {
+            throw new Error('Failed to export activity data');
+        }
+        return response;
     })
     .then(response => response.json())
     .then(data => {
@@ -591,6 +635,8 @@ function importActivity(): void {
 
                     console.log('Activity data imported successfully');
                     window.location.reload(); // Reload the page to reflect the new activity
+
+                    // TODO: Instead of reloading, you could also dynamically update the activity list and calendar without a full page reload.
                 })
                 .catch(error => {
                     console.error('Error importing activity data:', error);
