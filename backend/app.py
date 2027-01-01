@@ -2,6 +2,7 @@ from flask import Flask, request, jsonify
 from flask_cors import CORS
 import json
 import os
+import re
 
 
 app = Flask(__name__)
@@ -10,6 +11,10 @@ CORS(app, resources={r"/*": {"origins": "*"}})
 
 # Define the path to the data file
 DATA_FILE = os.path.dirname(os.path.abspath(__file__)) + '/data.json'
+SETTINGS_FILE = os.path.dirname(os.path.abspath(__file__)) + '/settings.json'
+
+DEFAULT_COLORS = ["#FFD700", "#2667FF", "#B9E6FF", "#E36397", "#40F99B"]
+HEX_COLOR_PATTERN = re.compile(r'^#[0-9a-fA-F]{6}$')
 
 # define the data name to be displayed
 display_name = ""
@@ -34,6 +39,53 @@ def write_data(data):
 
     with open(DATA_FILE, 'w') as file:
         json.dump(data, file, indent=2)
+
+
+def read_settings():
+    """
+    Read the global settings (state colors) from the JSON file.
+    Missing or invalid entries fall back to the default colors.
+    """
+
+    colors = list(DEFAULT_COLORS)
+
+    if not os.path.exists(SETTINGS_FILE):
+        return {"colors": colors}
+
+    try:
+        with open(SETTINGS_FILE, 'r') as file:
+            settings = json.load(file)
+    except (OSError, ValueError):
+        return {"colors": colors}
+
+    stored_colors = settings.get("colors") if isinstance(settings, dict) else None
+    if isinstance(stored_colors, list):
+        for i in range(min(len(colors), len(stored_colors))):
+            if isinstance(stored_colors[i], str) and HEX_COLOR_PATTERN.match(stored_colors[i]):
+                colors[i] = stored_colors[i]
+
+    return {"colors": colors}
+
+
+def write_settings(settings):
+    """
+    Write the global settings to the JSON file.
+    """
+
+    with open(SETTINGS_FILE, 'w') as file:
+        json.dump(settings, file, indent=2)
+
+
+def is_valid_color_list(colors):
+    """
+    Check that colors is a list of 5 hex color strings.
+    """
+
+    return (
+        isinstance(colors, list)
+        and len(colors) == len(DEFAULT_COLORS)
+        and all(isinstance(color, str) and HEX_COLOR_PATTERN.match(color) for color in colors)
+    )
 
 
 @app.route('/complete', methods=['GET'])
@@ -72,10 +124,38 @@ def display_data():
     return_data = {
         "title": display_name,
         "calendar": display_data["calendar"],
-        "number_of_states": display_data["number_of_states"]
+        "number_of_states": display_data["number_of_states"],
+        "colors": read_settings()["colors"]
     }
 
     return jsonify(return_data), 200
+
+
+@app.route('/colors', methods=['GET'])
+def get_colors():
+    """
+    Return the state colors used by the calendar and the display.
+    """
+
+    return jsonify(read_settings()), 200
+
+
+@app.route('/colors', methods=['POST'])
+def set_colors():
+    """
+    Update the state colors used by the calendar and the display.
+    """
+
+    colors = request.json.get('colors') if request.is_json else None
+
+    if not is_valid_color_list(colors):
+        return jsonify({"error": f"Colors must be a list of {len(DEFAULT_COLORS)} hex color strings (e.g. '#FFD700')"}), 400
+
+    settings = read_settings()
+    settings["colors"] = colors
+    write_settings(settings)
+
+    return jsonify(settings), 200
 
 
 @app.route('/delete', methods=['POST'])

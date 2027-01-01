@@ -1,6 +1,11 @@
-import { renderCalendar, createCalendar } from './utils.js';
+import { renderCalendar, createCalendar, fetchStateColors, applyStateColors } from './utils.js';
 
 window.onload = () => {
+    // Apply the state colors before the first calendar render
+    fetchStateColors()
+        .then(colors => applyStateColors(colors))
+        .catch(error => console.error('Error loading state colors:', error));
+
     // Initialize the calendar on page load
     createCalendar()
         .then(() => {

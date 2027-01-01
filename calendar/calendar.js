@@ -7,7 +7,7 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
         step((generator = generator.apply(thisArg, _arguments || [])).next());
     });
 };
-import { renderCalendar, createCalendar, fetchDisplayData } from './utils.js';
+import { renderCalendar, createCalendar, fetchDisplayData, DEFAULT_STATE_COLORS, applyStateColor, applyStateColors, getStateColors, fetchStateColors, saveStateColors } from './utils.js';
 /**
  * Collects the state of all buttons and the current activity name.
  * Then it sends this data to the server to update the database.
@@ -187,16 +187,10 @@ function initSettingsDialog() {
         .catch(error => {
         console.error('Error fetching complete activity data:', error);
     });
-    // Load the state colors from the local storage and set them in css and for the inputs
-    const colors = ['#FFD700', '#2667FF', '#B9E6FF', '#E36397', '#40F99B'];
-    for (let i = 0; i < 5; i++) {
-        // get the color from the local storage
-        const color = localStorage.getItem(`state-${i + 1}-color`);
-        // if a color was stored in local storage, use the stored one
-        if (color)
-            colors[i] = color;
-        updateStateColor(i + 1, colors[i]); // Update CSS variable and local storage
-    }
+    // Load the state colors from the server and set them in css and for the inputs
+    fetchStateColors()
+        .then(colors => applyStateColors(colors))
+        .catch(error => console.error('Error loading state colors:', error));
 }
 /**
  * Creates an activity list item in the settings dialog with action buttons.
@@ -475,7 +469,7 @@ function addNewActivity() {
             return;
         }
         // Create a new activity item in the list
-        createActivityListItem({ title: newActivityName, calendar: [], number_of_states: 2 }, activityList);
+        createActivityListItem({ title: newActivityName, calendar: [], number_of_states: 2, colors: getStateColors() }, activityList);
     })
         .catch((error) => {
         console.error('Error checking for existing activities:', error);
@@ -558,7 +552,7 @@ function importActivity() {
                         return;
                     }
                     // Create a new activity item in the list
-                    createActivityListItem({ title: newActivityName, calendar: [], number_of_states: 2 }, activityList);
+                    createActivityListItem({ title: newActivityName, calendar: [], number_of_states: 2, colors: getStateColors() }, activityList);
                     // Display the newly imported activity
                     fetch(window.location.protocol + '//' + window.location.hostname + ':5000/change-display', {
                         method: 'POST',
@@ -599,27 +593,28 @@ window.importActivity = importActivity;
  * Updates the CSS variables, local storage, and the color input fields in the settings dialog.
  */
 function resetStateColors() {
-    const defaultColors = ['#FFD700', '#2667FF', '#B9E6FF', '#E36397', '#40F99B'];
-    defaultColors.forEach((color, index) => {
-        const colorInput = document.getElementById(`color-${index + 1}`);
-        if (colorInput)
-            colorInput.value = color;
-        updateStateColor(index + 1, color); // Update local storage with default color
+    applyStateColors(DEFAULT_STATE_COLORS);
+    saveStateColors([...DEFAULT_STATE_COLORS])
+        .catch(error => {
+        console.error('Error resetting state colors:', error);
+        alert('Failed to reset state colors. Please try again.');
+        fetchStateColors().then(colors => applyStateColors(colors));
     });
 }
 window.resetStateColors = resetStateColors;
 /**
- * Updates the color for a specific activity state and saves it to local storage.
+ * Updates the color for a specific activity state and saves all colors to the server.
  * @param index The index of the state (1-5)
  * @param color The new color value (e.g., "#FF0000")
  */
 function updateStateColor(index, color) {
-    const cssRoot = document.querySelector(':root');
-    cssRoot.style.setProperty(`--state-${index}-color`, color);
-    localStorage.setItem(`state-${index}-color`, color);
-    const colorInput = document.getElementById(`color-${index}`);
-    if (colorInput)
-        colorInput.value = color;
+    applyStateColor(index, color);
+    saveStateColors(getStateColors())
+        .catch(error => {
+        console.error('Error saving state colors:', error);
+        alert('Failed to save state colors. Please try again.');
+        fetchStateColors().then(colors => applyStateColors(colors));
+    });
 }
 window.updateStateColor = updateStateColor;
 window.onload = () => {

@@ -1,3 +1,77 @@
+const DEFAULT_STATE_COLORS = ['#FFD700', '#2667FF', '#B9E6FF', '#E36397', '#40F99B'];
+const HEX_COLOR_PATTERN = /^#[0-9a-fA-F]{6}$/;
+
+function isValidColorList(colors: unknown): colors is string[] {
+    return Array.isArray(colors)
+        && colors.length === DEFAULT_STATE_COLORS.length
+        && colors.every(color => typeof color === 'string' && HEX_COLOR_PATTERN.test(color));
+}
+
+/**
+ * Applies a single state color to the CSS variable and the matching color input (if present).
+ */
+function applyStateColor(index: number, color: string): void {
+    const cssRoot = document.querySelector(':root') as HTMLElement;
+    cssRoot.style.setProperty(`--state-${index}-color`, color);
+
+    const colorInput = document.getElementById(`color-${index}`) as HTMLInputElement | null;
+    if (colorInput) colorInput.value = color;
+}
+
+/**
+ * Applies all state colors to the CSS variables and the color inputs (if present).
+ */
+function applyStateColors(colors: string[]): void {
+    colors.forEach((color, index) => applyStateColor(index + 1, color));
+}
+
+/**
+ * Reads the currently applied state colors from the CSS variables.
+ */
+function getStateColors(): string[] {
+    const cssRoot = document.querySelector(':root') as HTMLElement;
+    return DEFAULT_STATE_COLORS.map((defaultColor, index) => {
+        const value = cssRoot.style.getPropertyValue(`--state-${index + 1}-color`).trim();
+        return HEX_COLOR_PATTERN.test(value) ? value : defaultColor;
+    });
+}
+
+/**
+ * Fetches the state colors from the server, falling back to the defaults on error.
+ */
+async function fetchStateColors(): Promise<string[]> {
+    try {
+        const response = await fetch(window.location.protocol + '//' + window.location.hostname + ':5000/colors');
+        if (!response.ok) {
+            throw new Error('Network response was not ok');
+        }
+        const data = await response.json();
+        if (!data || !isValidColorList(data.colors)) {
+            throw new Error('Invalid color data format');
+        }
+        return data.colors;
+    } catch (error) {
+        console.error('Error fetching state colors:', error);
+        return [...DEFAULT_STATE_COLORS];
+    }
+}
+
+/**
+ * Saves the state colors on the server.
+ */
+async function saveStateColors(colors: string[]): Promise<void> {
+    const response = await fetch(window.location.protocol + '//' + window.location.hostname + ':5000/colors', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ colors: colors })
+    });
+    if (!response.ok) {
+        throw new Error('Failed to save state colors');
+    }
+}
+
 async function fetchDisplayData(): Promise<DisplayData> {
     const response = await fetch(window.location.protocol + '//' + window.location.hostname + ':5000/display');
     if (!response.ok) {
@@ -18,7 +92,8 @@ async function fetchDisplayData(): Promise<DisplayData> {
     return {
         title: data.title,
         calendar: data.calendar,
-        number_of_states: data.number_of_states
+        number_of_states: data.number_of_states,
+        colors: isValidColorList(data.colors) ? data.colors : [...DEFAULT_STATE_COLORS]
     };
 }
 
@@ -39,6 +114,8 @@ function renderCalendar(): void {
 
     fetchDisplayData()
         .then(displayData => {
+            applyStateColors(displayData.colors);
+
             const activityTitle = document.getElementById('activity');
             if (activityTitle)
                 activityTitle.textContent = displayData.title;
@@ -128,4 +205,14 @@ async function createCalendar(): Promise<void> {
     }
 }
 
-export { fetchDisplayData, renderCalendar, createCalendar };
+export {
+    DEFAULT_STATE_COLORS,
+    applyStateColor,
+    applyStateColors,
+    getStateColors,
+    fetchStateColors,
+    saveStateColors,
+    fetchDisplayData,
+    renderCalendar,
+    createCalendar
+};
